@@ -45,10 +45,10 @@ export const COVER = {
   /**
    * The cover's actions.
    *
-   * The four destinations the release actually publishes: the data manager
-   * that serves the episodes, the paper, the documentation site, and the code
-   * on GitHub. The primary one is the dataset itself; the other three
-   * accompany it.
+   * The three document destinations the release publishes: the data manager
+   * that serves the episodes, the paper and the documentation site. GitHub is
+   * a fourth action, but it expands into the two repositories, so it is
+   * rendered separately from this row.
    */
   actions: [
     {
@@ -67,12 +67,6 @@ export const COVER = {
       id: 'docs',
       label: { en: 'Docs', zh: '文档' },
       href: 'https://flagopen.github.io/HumanCOIN-Doc/',
-      primary: false,
-    },
-    {
-      id: 'github',
-      label: { en: 'GitHub', zh: 'GitHub' },
-      href: 'https://github.com/FlagOpen/HumanCOIN',
       primary: false,
     },
   ] as { id: string; label: Bi; href: string; primary: boolean }[],

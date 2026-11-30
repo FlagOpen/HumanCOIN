@@ -13,6 +13,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { COVER } from '@/data/cover'
+import { GITHUB_LINKS } from '@/data/links'
 import { useI18n } from '@/composables/useI18n'
 import { useCountUp, useInView } from '@/composables/useReveal'
 
@@ -136,13 +137,80 @@ watch(stripIn, (on) => {
 onMounted(() => {
   if (stripIn.value) counters.forEach((c) => c.run())
 })
+
+/* ---------------- the cover's GitHub menu ---------------- */
+
+const coverGithubOpen = ref(false)
+const coverGithubWrap = ref<HTMLElement | null>(null)
+const coverGithubUp = ref(false)
+let coverGithubFocusGuard = false
+
+function openCoverGithub() {
+  const wrap = coverGithubWrap.value
+  const trigger = wrap?.querySelector<HTMLElement>('.cover-github__trigger')
+  const menu = wrap?.querySelector<HTMLElement>('.cover-github__menu')
+  if (trigger && menu) {
+    /* Open down by default; flip up only when the viewport cannot hold the
+       panel below the trigger. */
+    const rect = trigger.getBoundingClientRect()
+    coverGithubUp.value = rect.bottom + menu.offsetHeight + 16 > window.innerHeight
+  }
+  coverGithubOpen.value = true
+}
+
+/** Do not reopen when Escape returns focus to the trigger. */
+function onCoverGithubFocusIn() {
+  if (coverGithubFocusGuard) {
+    coverGithubFocusGuard = false
+    return
+  }
+  openCoverGithub()
+}
+
+function closeCoverGithub() {
+  coverGithubOpen.value = false
+}
+
+/** Escape closes the menu and returns focus to its trigger. */
+function onCoverGithubEscape() {
+  closeCoverGithub()
+  coverGithubFocusGuard = true
+  coverGithubWrap.value
+    ?.querySelector<HTMLButtonElement>('.cover-github__trigger')
+    ?.focus()
+  window.setTimeout(() => { coverGithubFocusGuard = false }, 0)
+}
+
+/** Keep the menu open while focus stays inside it (keyboard users). */
+function onCoverGithubMouseLeave() {
+  if (coverGithubWrap.value?.contains(document.activeElement)) return
+  closeCoverGithub()
+}
+
+function onCoverGithubFocusOut(event: FocusEvent) {
+  const wrap = coverGithubWrap.value
+  if (!wrap || !wrap.contains(event.relatedTarget as Node | null)) closeCoverGithub()
+}
+
+function onCoverDocumentPointer(event: PointerEvent) {
+  if (!coverGithubOpen.value) return
+  const wrap = coverGithubWrap.value
+  if (!wrap || !wrap.contains(event.target as Node)) closeCoverGithub()
+}
+
+onMounted(() => document.addEventListener('pointerdown', onCoverDocumentPointer))
+onBeforeUnmount(() => document.removeEventListener('pointerdown', onCoverDocumentPointer))
 </script>
 
 <template>
   <section id="top" class="cover">
     <!-- The institute's wordmark, blurred into the acrylic: a watermark, not a
-         logo lockup. Decorative, so it carries no alt text and no link. -->
-    <img class="cover__mark" :src="BAAI_MARK" alt="" aria-hidden="true" />
+         logo lockup. Decorative, so it carries no alt text and no link. The
+         wrapper keeps the cover's edge clean now that the section itself must
+         not clip the GitHub menu. -->
+    <div class="cover__markwrap" aria-hidden="true">
+      <img class="cover__mark" :src="BAAI_MARK" alt="" />
+    </div>
 
     <div class="shell cover__inner">
       <h1 class="cover__title">{{ t(COVER.title) }}</h1>
@@ -322,8 +390,28 @@ onMounted(() => {
               <path d="M8 4.2C6.7 3.3 5 3 3 3.2v9.1c2-.2 3.7.1 5 1V4.2Z" />
               <path d="M8 4.2c1.3-.9 3-1.2 5-1v9.1c-2-.2-3.7.1-5 1V4.2Z" />
             </svg>
+            {{ t(a.label) }}</a>
+        </li>
+
+        <li
+          ref="coverGithubWrap"
+          class="cover-github"
+          @mouseenter="openCoverGithub"
+          @mouseleave="onCoverGithubMouseLeave"
+          @focusin="onCoverGithubFocusIn"
+          @focusout="onCoverGithubFocusOut"
+          @keydown.esc="onCoverGithubEscape"
+        >
+          <button
+            class="cta cover-github__trigger"
+            type="button"
+            aria-haspopup="true"
+            :aria-expanded="coverGithubOpen"
+            aria-controls="cover-github-menu"
+            :aria-label="t({ en: 'GitHub repositories', zh: 'GitHub 仓库' })"
+            @click="openCoverGithub"
+          >
             <svg
-              v-else
               class="cta__icon cta__icon--mark"
               viewBox="0 0 24 24"
               width="16"
@@ -334,7 +422,32 @@ onMounted(() => {
                 d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
               />
             </svg>
-            {{ t(a.label) }}</a>
+            GitHub
+            <svg class="cover-github__chev" viewBox="0 0 10 6" width="9" height="6" aria-hidden="true">
+              <path d="M1 1l4 4 4-4" />
+            </svg>
+          </button>
+
+          <div
+            id="cover-github-menu"
+            class="cover-github__menu"
+            :class="{ 'is-open': coverGithubOpen, 'is-up': coverGithubUp }"
+          >
+            <div class="cover-github__panel">
+              <a
+                v-for="link in GITHUB_LINKS"
+                :key="link.id"
+                class="cover-github__item"
+                :href="link.href"
+                target="_blank"
+                rel="noopener noreferrer"
+                @click="closeCoverGithub"
+              >
+                <span class="cover-github__label">{{ t(link.label) }}</span>
+                <span class="cover-github__desc">{{ t(link.desc) }}</span>
+              </a>
+            </div>
+          </div>
         </li>
       </ul>
     </div>
@@ -348,7 +461,10 @@ onMounted(() => {
 
 .cover {
   position: relative;
-  overflow: hidden;
+  /* The GitHub menu may extend below the cover; the watermark is clipped by
+     its own wrapper instead of by the section. */
+  overflow: visible;
+  z-index: 10;
   isolation: isolate;
   color: var(--ink-body);
   padding-top: clamp(1rem, 0.8rem + 0.9vw, 1.6rem);
@@ -362,6 +478,13 @@ onMounted(() => {
 }
 
 /* The blurred wordmark sits behind the figure, under the glass. */
+.cover__markwrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
 .cover__mark {
   position: absolute;
   top: clamp(1rem, -1rem + 8vw, 7rem);
@@ -415,7 +538,11 @@ onMounted(() => {
    controls a reader wants and the one piece of information they need. */
 .film {
   margin: clamp(0.9rem, 0.7rem + 0.8vw, 1.35rem) 0 0;
+  /* The halo is painted 6% outside the plate; clip it here so the cover can
+     stay overflow: visible for the GitHub menu. */
+  overflow: hidden;
 }
+.film:fullscreen { overflow: visible; }
 .film__stage {
   position: relative;
   aspect-ratio: 16 / 9;
@@ -686,6 +813,101 @@ onMounted(() => {
 .cta--primary { color: #14527d; font-weight: 600; }
 .cta--primary:hover { color: #14527d; border-bottom-color: #14527d; }
 .cta:focus-visible { outline: var(--focus); outline-offset: 2px; }
+
+/* GitHub in the cover's action row opens down. The panel flips up only when
+   the viewport cannot hold it below the trigger; the cover no longer clips it. */
+.cover-github { position: relative; }
+.cover-github__trigger {
+  font-family: inherit;
+  cursor: pointer;
+}
+.cover-github__chev {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+  transition: transform var(--dur-1) var(--ease), opacity var(--dur-1) var(--ease);
+}
+.cover-github__trigger:hover .cover-github__chev,
+.cover-github__trigger[aria-expanded='true'] .cover-github__chev { opacity: 1; }
+.cover-github__trigger[aria-expanded='true'] .cover-github__chev { transform: rotate(180deg); }
+
+.cover-github__menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 5;
+  min-width: 248px;
+  max-width: calc(100vw - 2rem);
+  padding-top: 0.55rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity var(--dur-1) var(--ease), transform var(--dur-1) var(--ease),
+    visibility var(--dur-1) var(--ease);
+}
+.cover-github__menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.cover-github__menu.is-up {
+  top: auto;
+  bottom: 100%;
+  padding-top: 0;
+  padding-bottom: 0.55rem;
+  transform: translateY(4px);
+}
+.cover-github__menu.is-up.is-open { transform: translateY(0); }
+.cover-github__panel {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.35rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-2);
+}
+.cover-github__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--r-sm);
+  text-align: left;
+  text-decoration: none;
+  transition: background var(--dur-1) var(--ease);
+}
+.cover-github__item:hover,
+.cover-github__item:focus-visible {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+.cover-github__label {
+  color: var(--ink);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.cover-github__desc {
+  color: var(--ink-mute);
+  font-size: var(--fs-micro);
+  line-height: 1.35;
+}
+@media (max-width: 480px) {
+  .cover-github__menu {
+    left: 50%;
+    right: auto;
+    min-width: 220px;
+    transform: translate(-50%, -4px);
+  }
+  .cover-github__menu.is-open { transform: translate(-50%, 0); }
+  .cover-github__menu.is-up { transform: translate(-50%, 4px); }
+  .cover-github__menu.is-up.is-open { transform: translate(-50%, 0); }
+}
 
 .cover__scroll {
   position: relative;

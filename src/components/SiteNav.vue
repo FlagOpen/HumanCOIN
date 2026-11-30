@@ -10,6 +10,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { UI } from '@/content'
+import { GITHUB_LINKS } from '@/data/links'
 import { useI18n } from '@/composables/useI18n'
 import { useScrollSpy } from '@/composables/useScrollSpy'
 import { useTheme } from '@/composables/useTheme'
@@ -50,26 +51,22 @@ const ACTIONS = [
     label: { en: 'Docs', zh: '文档' } },
 ] as const
 
-const GITHUB_LINKS = [
-  {
-    id: 'usage',
-    href: 'https://github.com/FlagOpen/HumanCOIN',
-    label: { en: 'Data usage', zh: '数据使用' },
-    desc: { en: 'Dataset, on-disk format and readers', zh: '数据集、磁盘格式与读取' },
-  },
-  {
-    id: 'collection',
-    href: 'https://github.com/FlagOpen/HumanCOIN-Collect',
-    label: { en: 'Data collection', zh: '数据采集' },
-    desc: { en: 'Station, recorders and QC', zh: '工位、recorder 与 QC' },
-  },
-] as const
 
 const githubOpen = ref(false)
 const githubWrap = ref<HTMLElement | null>(null)
+let githubFocusGuard = false
 
 function openGithub() {
   githubOpen.value = true
+}
+
+/** Do not reopen when Escape returns focus to the trigger. */
+function onGithubFocusIn() {
+  if (githubFocusGuard) {
+    githubFocusGuard = false
+    return
+  }
+  openGithub()
 }
 
 function closeGithub() {
@@ -79,9 +76,11 @@ function closeGithub() {
 /** Escape closes the menu and returns focus to its trigger. */
 function onGithubEscape() {
   closeGithub()
+  githubFocusGuard = true
   githubWrap.value
     ?.querySelector<HTMLButtonElement>('.nav__github-trigger')
     ?.focus()
+  window.setTimeout(() => { githubFocusGuard = false }, 0)
 }
 
 /** Keep the menu open while focus stays inside it (keyboard users). */
@@ -167,7 +166,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPoin
           class="nav__github"
           @mouseenter="openGithub"
           @mouseleave="onGithubMouseLeave"
-          @focusin="openGithub"
+          @focusin="onGithubFocusIn"
           @focusout="onGithubFocusOut"
           @keydown.esc="onGithubEscape"
         >

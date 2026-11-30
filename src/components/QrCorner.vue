@@ -120,6 +120,9 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onOutside))
 }
 
 @media (max-width: 560px) {
+  /* On phones the fixed card can sit over the cover's action row; the footer
+     carries the same community link, so the corner card steps aside. */
+  .qr { display: none; }
   .qr__card { width: 68px; padding: 6px; border-radius: 12px; }
   .qr:hover .qr__card,
   .qr__card:focus-visible,

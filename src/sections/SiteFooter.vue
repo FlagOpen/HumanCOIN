@@ -6,11 +6,28 @@
  * wall it credits; what is left here is the legal and contact record, plus the
  * way back to the top.
  */
-import { FOOTER, CITATION, SITE, UI } from '@/content'
+import { FOOTER, SITE, UI } from '@/content'
+import { COVER } from '@/data/cover'
+import { GITHUB_LINKS } from '@/data/links'
 import { useI18n } from '@/composables/useI18n'
 
 const { t } = useI18n()
 const year = new Date().getFullYear()
+
+/** Every external destination the page offers, listed directly in the footer. */
+const links = [
+  ...COVER.actions.map((a) => ({ id: a.id, href: a.href, label: a.label })),
+  ...GITHUB_LINKS.map((link) => ({
+    id: `github-${link.id}`,
+    href: link.href,
+    label: { en: `GitHub · ${link.label.en}`, zh: `GitHub · ${link.label.zh}` },
+  })),
+  {
+    id: 'community',
+    href: 'https://github.com/FlagOpen/HumanCOIN#community',
+    label: { en: 'Community', zh: '交流群' },
+  },
+]
 
 function toTop() {
   window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -44,16 +61,20 @@ function toTop() {
         </section>
       </div>
 
+      <nav class="foot__links" :aria-label="t({ en: 'Release links', zh: '发布链接' })">
+        <h3 class="foot__h">{{ t({ en: 'Links', zh: '链接' }) }}</h3>
+        <ul class="foot__linklist">
+          <li v-for="link in links" :key="link.id">
+            <a :href="link.href" target="_blank" rel="noopener noreferrer">
+              {{ t(link.label) }}<span aria-hidden="true">↗</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
       <div class="foot__base">
         <p>{{ t(FOOTER.rights) }} © {{ year }} {{ SITE.name }}</p>
         <div class="foot__baseend">
-          <a
-            class="foot__learn"
-            :href="CITATION.url"
-            target="_blank"
-            rel="noopener noreferrer"
-            :aria-label="t(FOOTER.learnMoreAria)"
-          >{{ t(FOOTER.learnMore) }}<span aria-hidden="true">↗</span></a>
           <button class="foot__top" type="button" @click="toTop">{{ t(UI.toTop) }} ↑</button>
         </div>
       </div>
@@ -111,15 +132,31 @@ function toTop() {
   align-items: center;
   gap: 0.6rem 1.15rem;
 }
-.foot__learn {
+.foot__links {
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.foot__linklist {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 0;
+  padding: 0;
+}
+.foot__linklist a {
   display: inline-flex;
   align-items: baseline;
   gap: 0.25em;
+  color: var(--ink-soft);
   font-size: var(--fs-small);
-  line-height: 1.4;
-  white-space: nowrap;
+  line-height: 1.5;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
 }
-.foot__learn span { font-size: 0.88em; }
+.foot__linklist a:hover { color: var(--ink); border-bottom-color: var(--ink-mute); }
+.foot__linklist a span { font-size: 0.82em; color: var(--ink-mute); }
 .foot__top {
   border: 1px solid var(--line-strong);
   background: var(--paper);
