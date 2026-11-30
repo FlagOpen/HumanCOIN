@@ -8,7 +8,7 @@
  * section in view is marked with colour. A hairline along the bottom edge fills
  * as the document is read.
  */
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { UI } from '@/content'
 import { useI18n } from '@/composables/useI18n'
 import { useScrollSpy } from '@/composables/useScrollSpy'
@@ -37,9 +37,9 @@ const BAAI_MARK = 'logos/baai-acrylic.png'
 const WORDMARK = 'logos/humancoin-wordmark.png'
 
 /**
- * The destinations a reader came for: the dataset manager, the paper on arXiv,
- * the documentation, and the code on GitHub. All four leave the page, so they
- * open in a new tab.
+ * The destinations a reader came for: the dataset manager, the paper on arXiv
+ * and the documentation. GitHub is separate: it expands on hover into the two
+ * repositories readers actually need — using the dataset and collecting it.
  */
 const ACTIONS = [
   { id: 'download', href: 'https://flagopen.github.io/HumanCOIN-DataManager', external: true, primary: true,
@@ -48,9 +48,61 @@ const ACTIONS = [
     label: { en: 'Report', zh: '报告' } },
   { id: 'docs', href: 'https://flagopen.github.io/HumanCOIN-Doc/', external: true, primary: false,
     label: { en: 'Docs', zh: '文档' } },
-  { id: 'github', href: 'https://github.com/FlagOpen/HumanCOIN', external: true, primary: false,
-    label: { en: 'GitHub', zh: 'GitHub' } },
 ] as const
+
+const GITHUB_LINKS = [
+  {
+    id: 'usage',
+    href: 'https://github.com/FlagOpen/HumanCOIN',
+    label: { en: 'Data usage', zh: '数据使用' },
+    desc: { en: 'Dataset, on-disk format and readers', zh: '数据集、磁盘格式与读取' },
+  },
+  {
+    id: 'collection',
+    href: 'https://github.com/FlagOpen/HumanCOIN-Collect',
+    label: { en: 'Data collection', zh: '数据采集' },
+    desc: { en: 'Station, recorders and QC', zh: '工位、recorder 与 QC' },
+  },
+] as const
+
+const githubOpen = ref(false)
+const githubWrap = ref<HTMLElement | null>(null)
+
+function openGithub() {
+  githubOpen.value = true
+}
+
+function closeGithub() {
+  githubOpen.value = false
+}
+
+/** Escape closes the menu and returns focus to its trigger. */
+function onGithubEscape() {
+  closeGithub()
+  githubWrap.value
+    ?.querySelector<HTMLButtonElement>('.nav__github-trigger')
+    ?.focus()
+}
+
+/** Keep the menu open while focus stays inside it (keyboard users). */
+function onGithubMouseLeave() {
+  if (githubWrap.value?.contains(document.activeElement)) return
+  closeGithub()
+}
+
+function onGithubFocusOut(event: FocusEvent) {
+  const wrap = githubWrap.value
+  if (!wrap || !wrap.contains(event.relatedTarget as Node | null)) closeGithub()
+}
+
+function onDocumentPointer(event: PointerEvent) {
+  if (!githubOpen.value) return
+  const wrap = githubWrap.value
+  if (!wrap || !wrap.contains(event.target as Node)) closeGithub()
+}
+
+onMounted(() => document.addEventListener('pointerdown', onDocumentPointer))
+onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocumentPointer))
 </script>
 
 <template>
@@ -107,20 +159,61 @@ const ACTIONS = [
             <path d="M8 4.2C6.7 3.3 5 3 3 3.2v9.1c2-.2 3.7.1 5 1V4.2Z" />
             <path d="M8 4.2c1.3-.9 3-1.2 5-1v9.1c-2-.2-3.7.1-5 1V4.2Z" />
           </svg>
-          <svg
-            v-else
-            class="nav__ico nav__ico--mark"
-            viewBox="0 0 24 24"
-            width="14"
-            height="14"
-            aria-hidden="true"
-          >
-            <path
-              d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
-            />
-          </svg>
           <span class="nav__act-label">{{ t(action.label) }}</span>
         </a>
+
+        <div
+          ref="githubWrap"
+          class="nav__github"
+          @mouseenter="openGithub"
+          @mouseleave="onGithubMouseLeave"
+          @focusin="openGithub"
+          @focusout="onGithubFocusOut"
+          @keydown.esc="onGithubEscape"
+        >
+          <button
+            class="nav__act nav__github-trigger"
+            type="button"
+            aria-haspopup="true"
+            :aria-expanded="githubOpen"
+            aria-controls="github-menu"
+            :aria-label="t({ en: 'GitHub repositories', zh: 'GitHub 仓库' })"
+            @click="openGithub"
+          >
+            <svg
+              class="nav__ico nav__ico--mark"
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              aria-hidden="true"
+            >
+              <path
+                d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
+              />
+            </svg>
+            <span class="nav__act-label">GitHub</span>
+            <svg class="nav__chev" viewBox="0 0 10 6" width="9" height="6" aria-hidden="true">
+              <path d="M1 1l4 4 4-4" />
+            </svg>
+          </button>
+
+          <div id="github-menu" class="nav__menu" :class="{ 'is-open': githubOpen }">
+            <div class="nav__menu-panel">
+              <a
+                v-for="link in GITHUB_LINKS"
+                :key="link.id"
+                class="nav__menu-item"
+                :href="link.href"
+                target="_blank"
+                rel="noopener noreferrer"
+                @click="closeGithub"
+              >
+                <span class="nav__menu-label">{{ t(link.label) }}</span>
+                <span class="nav__menu-desc">{{ t(link.desc) }}</span>
+              </a>
+            </div>
+          </div>
+        </div>
 
         <button
           class="nav__theme"
@@ -265,6 +358,89 @@ const ACTIONS = [
   stroke: none;
 }
 
+/* GitHub opens into the two repositories readers need: the dataset and the
+   collection program. The trigger stays a type link; the panel borrows the
+   page's paper, rule and shadow rather than introducing a second chrome. */
+.nav__github {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.nav__github-trigger {
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+.nav__chev {
+  flex: none;
+  margin-left: 0.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+  transition: transform var(--dur-1) var(--ease), opacity var(--dur-1) var(--ease);
+}
+.nav__github-trigger:hover .nav__chev,
+.nav__github-trigger[aria-expanded='true'] .nav__chev { opacity: 1; }
+.nav__github-trigger[aria-expanded='true'] .nav__chev { transform: rotate(180deg); }
+
+.nav__menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 2;
+  min-width: 248px;
+  /* clear the masthead while keeping the whole strip as a hover bridge */
+  padding-top: 1rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity var(--dur-1) var(--ease), transform var(--dur-1) var(--ease),
+    visibility var(--dur-1) var(--ease);
+}
+.nav__menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.nav__menu-panel {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.35rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--e-2);
+}
+.nav__menu-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--r-sm);
+  text-decoration: none;
+  transition: background var(--dur-1) var(--ease);
+}
+.nav__menu-item:hover,
+.nav__menu-item:focus-visible {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+.nav__menu-label {
+  color: var(--ink);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.nav__menu-desc {
+  color: var(--ink-mute);
+  font-size: var(--fs-micro);
+  line-height: 1.35;
+}
+
 .nav__lang {
   margin-left: 0.2rem;
   border: 0;
@@ -323,6 +499,9 @@ const ACTIONS = [
 @media (max-width: 560px) {
   .nav__act { font-size: var(--fs-micro); }
   .nav__lang { display: none; }
+}
+@media (max-width: 480px) {
+  .nav__menu { min-width: 220px; }
 }
 @media (max-width: 400px) {
   .nav__logo { height: 16px; }
