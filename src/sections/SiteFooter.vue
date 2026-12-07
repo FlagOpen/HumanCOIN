@@ -9,6 +9,7 @@
 import { FOOTER, SITE, UI } from '@/content'
 import { COVER } from '@/data/cover'
 import { GITHUB_LINKS } from '@/data/links'
+import { GROUP } from '@/data/group'
 import { useI18n } from '@/composables/useI18n'
 
 const { t } = useI18n()
@@ -61,7 +62,7 @@ function toTop() {
         </section>
       </div>
 
-      <nav class="foot__links" :aria-label="t({ en: 'Release links', zh: '发布链接' })">
+      <nav class="foot__links" :aria-label="t({ en: 'Links', zh: '链接' })">
         <h3 class="foot__h">{{ t({ en: 'Links', zh: '链接' }) }}</h3>
         <ul class="foot__linklist">
           <li v-for="link in links" :key="link.id">
@@ -70,6 +71,15 @@ function toTop() {
             </a>
           </li>
         </ul>
+
+        <!-- The parent site. Every entry above is a release destination; this
+             one is where the release comes from, so it sits on its own line in
+             the accent ink. -->
+        <p class="foot__parent">
+          <a :href="GROUP.home" target="_blank" rel="noopener noreferrer">
+            {{ t(UI.groupName) }}<span aria-hidden="true">↗</span>
+          </a>
+        </p>
       </nav>
 
       <div class="foot__base">
@@ -157,6 +167,23 @@ function toTop() {
 }
 .foot__linklist a:hover { color: var(--ink); border-bottom-color: var(--ink-mute); }
 .foot__linklist a span { font-size: 0.82em; color: var(--ink-mute); }
+
+/* The parent site: its own line and the accent ink, so it reads as an
+   affiliation rather than one more release link. */
+.foot__parent { margin: 0.9rem 0 0; }
+.foot__parent a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25em;
+  color: var(--c-blue);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--dur) var(--ease);
+}
+.foot__parent a:hover { border-bottom-color: currentColor; }
+.foot__parent a span { font-size: 0.82em; opacity: 0.75; }
 .foot__top {
   border: 1px solid var(--line-strong);
   background: var(--paper);

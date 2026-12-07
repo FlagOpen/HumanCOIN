@@ -36,6 +36,12 @@ CARD_SIZE = (1200, 630)
 
 WHITE = (255, 255, 255)
 
+# The tab icons are sized to sit at the same optical weight as the sibling
+# release's (RoboCOIN), whose mark carries a little more air around it: at the
+# 0.96 the old build used, this mark filled the 16 px box and read heavier than
+# the other page in the same tab strip.
+FAVICON_FILL = 0.89
+
 
 def build_card() -> None:
     poster = Image.open(POSTER).convert('RGB')
@@ -74,17 +80,18 @@ def build_icons() -> None:
     if not MARK.exists():
         raise SystemExit(f'missing master art: {MARK}')
 
-    # Favicons sit tight in their box — 16 px is not a place to waste margin.
-    favicon = _tile(256, fill=0.96)
+    favicon = _tile(256, fill=FAVICON_FILL)
     ico = PUBLIC / 'favicon.ico'
-    favicon.save(ico, sizes=[(16, 16), (32, 32), (48, 48)])
-    print(f'{ico.relative_to(ROOT)}  16/32/48  {ico.stat().st_size // 1024} KB')
+    # The same frame set the sibling release ships, so a browser that falls
+    # back to the .ico has the same choices on both pages.
+    favicon.save(ico, sizes=[(16, 16), (32, 32), (48, 48), (64, 64)])
+    print(f'{ico.relative_to(ROOT)}  16/32/48/64  {ico.stat().st_size // 1024} KB')
 
     for size, name, ink in (
         (32, 'favicon-32.png', None),
         (32, 'favicon-32-dark.png', WHITE),
     ):
-        tile = favicon.resize((size, size), Image.LANCZOS) if ink is None else _tile(size, fill=0.96, ink=ink)
+        tile = favicon.resize((size, size), Image.LANCZOS) if ink is None else _tile(size, fill=FAVICON_FILL, ink=ink)
         out = PUBLIC / name
         tile.save(out, 'PNG', optimize=True)
         print(f'{out.relative_to(ROOT)}  {size}x{size}  {out.stat().st_size // 1024} KB')
