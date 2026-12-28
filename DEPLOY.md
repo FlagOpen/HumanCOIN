@@ -44,6 +44,13 @@ npm run downloads:sync -- 90        # 只取最近 90 天
 脚本是 `scripts/fetch_downloads.mjs`，可用 `HUMANCOIN_STATS_API` 覆盖服务地址。
 快照里的 `asOf` 会显示在章节标题下；更新后连同 `downloads.json` 一起提交再部署。
 
+`.github/workflows/usage-stats.yml` 每天 09:17 与 15:17（Asia/Shanghai）运行：
+拉取快照、提交回 `homepage`、重新构建并发布 `gh-pages`。
+
+GitHub 的 `schedule` 只从仓库默认分支读取 workflow，而 FlagOpen/HumanCOIN 的默认分支是数据集主分支 `main`。
+因此这份 workflow 必须同时存在于 `main` 和 `homepage`：`main` 上的是定时触发入口，`homepage` 上的是站点源码副本。
+workflow 里的 job 只在 `FlagOpen/HumanCOIN` 执行，避免开发 fork 重复部署。
+
 ## 为什么不用 `gh-pages` 这个 npm 包
 
 `FlagOpen/HumanCOIN` 根目录的 `.gitignore` 里有：
