@@ -18,7 +18,9 @@ if [ ! -f "$DIST/index.html" ]; then
   exit 1
 fi
 
-tmp="$(mktemp -d "$PWD/node_modules/.cache/ghp-deploy.XXXXXX")"
+cache_dir="$PWD/node_modules/.cache"
+mkdir -p "$cache_dir"
+tmp="$(mktemp -d "$cache_dir/ghp-deploy.XXXXXX")"
 trap 'rm -rf "$tmp"' EXIT
 
 cp -a "$DIST"/. "$tmp"/
