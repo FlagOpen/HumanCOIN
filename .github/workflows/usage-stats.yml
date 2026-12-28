@@ -1,0 +1,83 @@
+name: Refresh usage stats
+
+# HumanCOIN's public page lives in FlagOpen/HumanCOIN. GitHub only runs
+# `schedule` workflows from the repository's default branch, which here is
+# `main` (the dataset/toolchain branch). The site source itself is on
+# `homepage`, so this file must exist on both: the copy on `main` is what
+# fires, and the copy on `homepage` keeps the source mirror complete.
+#
+# The job is scoped to FlagOpen/HumanCOIN so the same file can live in the
+# development fork without starting a second deployment there.
+
+on:
+  schedule:
+    # 09:17 and 15:17 Asia/Shanghai; the second run retries a failed first one.
+    - cron: '17 1 * * *'
+    - cron: '17 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-usage-stats
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'FlagOpen/HumanCOIN'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout homepage source
+        uses: actions/checkout@v4
+        with:
+          ref: homepage
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # No lockfile is tracked, so `npm ci` cannot run.
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --no-package-lock
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Refresh snapshots
+        run: |
+          for attempt in 1 2 3; do
+            if npm run downloads:sync; then
+              exit 0
+            fi
+            echo "attempt ${attempt} failed, retrying in 30s"
+            sleep 30
+          done
+          echo "stats API unreachable; keeping the previous snapshot"
+          exit 1
+
+      - name: Commit refreshed snapshot
+        id: snapshot
+        run: |
+          if git diff --quiet -- src/data/downloads.json; then
+            echo "Snapshot unchanged."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git add src/data/downloads.json
+            git commit -m "chore: sync usage stats"
+            git push origin HEAD:homepage
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build
+        run: npm run build
+
+      - name: Publish gh-pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: REPO_URL="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" bash scripts/deploy_pages.sh
