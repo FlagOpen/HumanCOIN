@@ -1274,8 +1274,8 @@ export const USAGE = {
   kicker: { en: 'Usage', zh: '使用' },
   title: { en: 'It starts with a download.', zh: '使用，从一次下载开始。' },
   lead: {
-    en: 'Nothing in the panels is inferred. The curve adds the cumulative counts that Hugging Face and ModelScope report for every released repository; the lists below take the most-downloaded datasets of each tier. The bars share one scale across tiers, so a shorter line is a smaller count, not just a lower rank. A download is not a reader, but it is the first literal trace of use; the figures here are a dated snapshot, not a live stream.',
-    zh: '图中的数字没有推断成分：曲线累加 Hugging Face 与 ModelScope 为每个已发布仓库报告的累计下载量；下方按层级列出各层下载量最高的数据集。所有层级的条形共用同一比例，线更短意味着下载量更少，而不只是排名更靠后。一次下载不等于一位读者，但它是使用留下的第一道、也最直接的痕迹；这里给出的是带日期的快照，不是实时流。',
+    en: 'Nothing in the panels is inferred. The curve adds the cumulative counts that Hugging Face and ModelScope report for every released repository; the lists below take the most-downloaded datasets of each tier. The bars share one scale across tiers, so a shorter line is a smaller count, not just a lower rank. A download is not a reader, but it is the first literal trace of use; the figures here are a dated snapshot, refreshed every morning, not a live stream.',
+    zh: '图中的数字没有推断成分：曲线累加 Hugging Face 与 ModelScope 为每个已发布仓库报告的累计下载量；下方按层级列出各层下载量最高的数据集。所有层级的条形共用同一比例，线更短意味着下载量更少，而不只是排名更靠后。一次下载不等于一位读者，但它是使用留下的第一道、也最直接的痕迹；这里给出的是每日上午刷新的带日期快照，不是实时流。',
   },
 } as const
 

@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-18T06:39:11.873Z",
-  "asOf": "2026-12-17",
-  "total": 2589564,
-  "repos": 1398,
+  "generatedAt": "2026-12-28T05:52:27.802Z",
+  "asOf": "2026-12-27",
+  "total": 2722026,
+  "repos": 1414,
   "series": [
     [
       "2026-11-25",
@@ -95,6 +95,46 @@
     [
       "2026-12-17",
       2589564
+    ],
+    [
+      "2026-12-18",
+      2594281
+    ],
+    [
+      "2026-12-19",
+      2598598
+    ],
+    [
+      "2026-12-20",
+      2605169
+    ],
+    [
+      "2026-12-21",
+      2614478
+    ],
+    [
+      "2026-12-22",
+      2633840
+    ],
+    [
+      "2026-12-23",
+      2649949
+    ],
+    [
+      "2026-12-24",
+      2666997
+    ],
+    [
+      "2026-12-25",
+      2686307
+    ],
+    [
+      "2026-12-26",
+      2702531
+    ],
+    [
+      "2026-12-27",
+      2722026
     ]
   ],
   "tiers": [
@@ -105,19 +145,19 @@
         {
           "repo": "HumanCOIN/l3_dining_room_handle_kitchenware_left_1920x1184_30fps_11views_eeg128_emg8",
           "source": "huggingface",
-          "downloads": 41002,
+          "downloads": 41257,
           "url": "https://huggingface.co/datasets/HumanCOIN/l3_dining_room_handle_kitchenware_left_1920x1184_30fps_11views_eeg128_emg8"
         },
         {
           "repo": "HumanCOIN/l3_dining_room_set_furniture_left_1920x1184_30fps_11views_eeg128_emg8",
           "source": "huggingface",
-          "downloads": 34342,
+          "downloads": 34510,
           "url": "https://huggingface.co/datasets/HumanCOIN/l3_dining_room_set_furniture_left_1920x1184_30fps_11views_eeg128_emg8"
         },
         {
           "repo": "HumanCOIN/l3_study_room_fold_document_left_1920x1200_30fps_11views_eeg33_emg8",
           "source": "huggingface",
-          "downloads": 32092,
+          "downloads": 32518,
           "url": "https://huggingface.co/datasets/HumanCOIN/l3_study_room_fold_document_left_1920x1200_30fps_11views_eeg33_emg8"
         }
       ]
@@ -129,43 +169,43 @@
         {
           "repo": "HumanCOIN/l2_workroom_write_workpiece_markings_left_1920x1200_30fps_9views_emg8",
           "source": "modelscope",
-          "downloads": 4395,
+          "downloads": 4396,
           "url": "https://modelscope.cn/datasets/HumanCOIN/l2_workroom_write_workpiece_markings_left_1920x1200_30fps_9views_emg8"
         },
         {
           "repo": "HumanCOIN/l2_dining_room_arrange_serving_plate_left_1920x1200_30fps_9views_emg8",
           "source": "modelscope",
-          "downloads": 2944,
+          "downloads": 2945,
           "url": "https://modelscope.cn/datasets/HumanCOIN/l2_dining_room_arrange_serving_plate_left_1920x1200_30fps_9views_emg8"
         },
         {
           "repo": "HumanCOIN/l2_workroom_replace_battery_left_1920x1200_30fps_9views_emg8",
           "source": "modelscope",
-          "downloads": 2938,
+          "downloads": 2939,
           "url": "https://modelscope.cn/datasets/HumanCOIN/l2_workroom_replace_battery_left_1920x1200_30fps_9views_emg8"
         }
       ]
     },
     {
       "id": "L1",
-      "total": 1052,
+      "total": 1068,
       "top": [
         {
           "repo": "HumanCOIN/l1_office_fill_task_1920x1456_25fps_2views",
           "source": "huggingface",
-          "downloads": 19333,
+          "downloads": 19350,
           "url": "https://huggingface.co/datasets/HumanCOIN/l1_office_fill_task_1920x1456_25fps_2views"
         },
         {
           "repo": "HumanCOIN/l1_indoor_sports_venue_assemble_task_1920x1456_30fps_2views",
           "source": "huggingface",
-          "downloads": 18952,
+          "downloads": 18979,
           "url": "https://huggingface.co/datasets/HumanCOIN/l1_indoor_sports_venue_assemble_task_1920x1456_30fps_2views"
         },
         {
           "repo": "HumanCOIN/l1_kitchen_clean_task_1920x1456_25fps_2views",
           "source": "huggingface",
-          "downloads": 18906,
+          "downloads": 18934,
           "url": "https://huggingface.co/datasets/HumanCOIN/l1_kitchen_clean_task_1920x1456_25fps_2views"
         }
       ]
