@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-28T17:55:30.187Z",
-  "asOf": "2026-12-27",
-  "total": 2722026,
+  "generatedAt": "2026-12-29T08:19:46.396Z",
+  "asOf": "2026-12-28",
+  "total": 2739655,
   "repos": 1414,
   "series": [
     [
@@ -135,6 +135,10 @@
     [
       "2026-12-27",
       2722026
+    ],
+    [
+      "2026-12-28",
+      2739655
     ]
   ],
   "tiers": [
@@ -145,19 +149,19 @@
         {
           "repo": "HumanCOIN/l3_dining_room_handle_kitchenware_left_1920x1184_30fps_11views_eeg128_emg8",
           "source": "huggingface",
-          "downloads": 41257,
+          "downloads": 41276,
           "url": "https://huggingface.co/datasets/HumanCOIN/l3_dining_room_handle_kitchenware_left_1920x1184_30fps_11views_eeg128_emg8"
         },
         {
           "repo": "HumanCOIN/l3_dining_room_set_furniture_left_1920x1184_30fps_11views_eeg128_emg8",
           "source": "huggingface",
-          "downloads": 34510,
+          "downloads": 34511,
           "url": "https://huggingface.co/datasets/HumanCOIN/l3_dining_room_set_furniture_left_1920x1184_30fps_11views_eeg128_emg8"
         },
         {
           "repo": "HumanCOIN/l3_study_room_fold_document_left_1920x1200_30fps_11views_eeg33_emg8",
           "source": "huggingface",
-          "downloads": 32518,
+          "downloads": 32560,
           "url": "https://huggingface.co/datasets/HumanCOIN/l3_study_room_fold_document_left_1920x1200_30fps_11views_eeg33_emg8"
         }
       ]
@@ -193,19 +197,19 @@
         {
           "repo": "HumanCOIN/l1_office_fill_task_1920x1456_25fps_2views",
           "source": "huggingface",
-          "downloads": 19350,
+          "downloads": 19352,
           "url": "https://huggingface.co/datasets/HumanCOIN/l1_office_fill_task_1920x1456_25fps_2views"
         },
         {
           "repo": "HumanCOIN/l1_indoor_sports_venue_assemble_task_1920x1456_30fps_2views",
           "source": "huggingface",
-          "downloads": 18979,
+          "downloads": 18984,
           "url": "https://huggingface.co/datasets/HumanCOIN/l1_indoor_sports_venue_assemble_task_1920x1456_30fps_2views"
         },
         {
           "repo": "HumanCOIN/l1_kitchen_clean_task_1920x1456_25fps_2views",
           "source": "huggingface",
-          "downloads": 18934,
+          "downloads": 18938,
           "url": "https://huggingface.co/datasets/HumanCOIN/l1_kitchen_clean_task_1920x1456_25fps_2views"
         }
       ]
